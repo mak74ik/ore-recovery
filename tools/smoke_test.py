@@ -97,6 +97,13 @@ def rcon(c):
         raise
 
 
+def daylight(on):
+    """The rule was renamed in 1.21.11 (doDaylightCycle -> advance_time); send both, one of them is unknown."""
+    v = "true" if on else "false"
+    rcon(f"gamerule doDaylightCycle {v}")
+    rcon(f"gamerule advance_time {v}")
+
+
 def at(x, z, c, dim=None):
     pre = f"execute in {dim} positioned {x} 0 {z} run " if dim else f"execute positioned {x} 0 {z} run "
     return rcon(pre + "orerecovery " + c)
@@ -138,7 +145,7 @@ def main():
     shutil.rmtree(os.path.join(RUN, "world"), ignore_errors=True)
     proc = start_server()
     try:
-        rcon("gamerule doDaylightCycle false")
+        daylight(False)
         rcon("time set 1000")
         rcon("forceload add 96 96 191 191")  # chunks 6..11, kept loaded for the midnight check
         time.sleep(4)
@@ -175,9 +182,9 @@ def main():
         at(*D, "strip all 40")
         d_before = ore(*D)[0]
         rcon("time set 17950")
-        rcon("gamerule doDaylightCycle true")
+        daylight(True)
         time.sleep(8)
-        rcon("gamerule doDaylightCycle false")
+        daylight(False)
         d_after = ore(*D)[0]
         logged = "midnight #0 done" in open(LOG, errors="replace").read()
         check("real midnight restores ore by itself", d_after > d_before and logged, f"{d_before} -> {d_after}")

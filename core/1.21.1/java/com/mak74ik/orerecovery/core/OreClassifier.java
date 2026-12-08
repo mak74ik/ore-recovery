@@ -57,7 +57,10 @@ public final class OreClassifier {
                 .filter(name -> !name.isEmpty() && !name.contains("/"))
                 .sorted()
                 .findFirst()
-                .orElse(id);
+                .orElseGet(() -> {
+                    String byName = OreNames.groupFromBlockId(id); // no per-ore tag: group by block name
+                    return byName != null ? byName : id;
+                });
         if (excluded.contains(group)) return NOT_ORE;
         return group;
     }

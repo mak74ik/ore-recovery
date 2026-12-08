@@ -136,4 +136,18 @@ class RecoveryRulesTest {
         var d = chunk("coal", 300, 1);
         assertTrue(RecoveryPlanner.planFullMoon(d, Settings.defaults(), g -> false, new Random(1)).isEmpty());
     }
+
+    // ---------- grouping by name (ores without per-ore tags) ----------
+
+    @Test
+    void oreNamesGroupVariantsTogether() {
+        assertEquals("iron", OreNames.groupFromBlockId("minecraft:iron_ore"));
+        assertEquals("iron", OreNames.groupFromBlockId("minecraft:deepslate_iron_ore"));
+        assertEquals("gold", OreNames.groupFromBlockId("minecraft:nether_gold_ore"));
+        assertEquals("quartz", OreNames.groupFromBlockId("minecraft:nether_quartz_ore"));
+        assertEquals("tin", OreNames.groupFromBlockId("mymod:tin_ore"));
+        assertEquals("lapis", OreNames.groupFromBlockId("minecraft:deepslate_lapis_ore"));
+        assertNull(OreNames.groupFromBlockId("minecraft:ancient_debris"));
+        assertNull(OreNames.groupFromBlockId("minecraft:stone"));
+    }
 }

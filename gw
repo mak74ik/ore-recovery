@@ -1,0 +1,8 @@
+#!/bin/sh
+# Runs Gradle with Java 21 (this Mac's default Java is newer and Gradle cannot use it).
+# Each loader/version is its own build:  ./gw -p neoforge-1.21.1 build   |   ./gw -p fabric-1.21.1 build
+cd "$(dirname "$0")" || exit 1
+if [ -d /opt/homebrew/opt/openjdk@21 ]; then
+  export JAVA_HOME=/opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home
+fi
+exec ./gradlew "$@"

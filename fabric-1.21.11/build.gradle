@@ -1,0 +1,49 @@
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+}
+
+// shared mod info (id, version, authors) lives in ../mod.properties
+def modProps = new Properties()
+file('../mod.properties').withInputStream { modProps.load(it) }
+modProps.each { k, v -> project.ext.set(k, v) }
+
+version = mod_version
+group = mod_group_id
+base { archivesName = "${mod_id}-fabric-${minecraft_version}" }
+
+// the loader-independent core: rules (any MC version) + 1.21.11 world code
+sourceSets.main.java.srcDirs += ['../core/common/java', '../core/1.21.11/java']
+sourceSets.main.resources.srcDirs += ['../core/resources']
+
+repositories { mavenCentral() }
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 21
+}
+
+processResources {
+    def props = [version: mod_version, mod_id: mod_id, mod_name: mod_name, mod_authors: mod_authors,
+                 mod_license: mod_license, mod_description: mod_description,
+                 minecraft_version: minecraft_version, loader_version: loader_version]
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+loom {
+    runs {
+        server { runDir = 'run' }
+    }
+}

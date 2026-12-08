@@ -108,7 +108,8 @@ def ore(x, z, dim=None):
 
 
 def group(x, z, g):
-    m = re.search(rf"^\s+{g}: (\d+) / (\d+)", at(x, z, "info"), re.M)
+    # vanilla (Fabric) RCON joins lines without newlines, NeoForge keeps them: don't rely on line starts
+    m = re.search(rf"\b{g}: (\d+) / (\d+)", at(x, z, "info"))
     return (int(m.group(1)), int(m.group(2))) if m else (0, 0)
 
 
@@ -120,7 +121,7 @@ def placed(out):
 def buried(dim=None):
     """Every recently placed ore must have rock on all six sides."""
     out = rcon((f"execute in {dim} run " if dim else "") + "orerecovery last")
-    pos = [tuple(map(int, p)) for p in re.findall(r"^\s+(-?\d+) (-?\d+) (-?\d+)\s", out, re.M)]
+    pos = [tuple(map(int, p)) for p in re.findall(r"(-?\d+) (-?\d+) (-?\d+)\s+[a-z0-9_]+", out.split(":", 1)[-1])]
     exposed = 0
     for x, y, z in pos:
         for dx, dy, dz in [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)]:

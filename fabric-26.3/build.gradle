@@ -11,8 +11,8 @@ version = mod_version
 group = mod_group_id
 base { archivesName = "${mod_id}-fabric-${minecraft_version}" }
 
-// the loader-independent core: rules (any MC version) + 26.3 world code
-sourceSets.main.java.srcDirs += ['../core/common/java', '../core/26.3/java']
+// the loader-independent core: rules (any MC version) + 26.x world code (26.2 and 26.3)
+sourceSets.main.java.srcDirs += ['../core/common/java', '../core/26.x/java']
 sourceSets.main.resources.srcDirs += ['../core/resources']
 
 repositories { mavenCentral() }

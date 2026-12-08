@@ -1,0 +1,69 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+}
+
+// shared mod info (id, version, authors) lives in ../mod.properties
+def modProps = new Properties()
+file('../mod.properties').withInputStream { modProps.load(it) }
+modProps.each { k, v -> project.ext.set(k, v) }
+
+version = mod_version
+group = mod_group_id
+
+// the loader-independent core: rules (any MC version) + 26.x world code (26.2 and 26.3)
+sourceSets.main.java.srcDirs += ['../core/common/java', '../core/26.x/java']
+sourceSets.main.resources.srcDirs += ['../core/resources']
+sourceSets.test.java.srcDirs += ['../core/common/test']
+
+repositories { mavenCentral() }
+
+base { archivesName = "${mod_id}-neoforge-${minecraft_version}" }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(26) // compiler (JDK 26 installed); bytecode targets 25 below
+tasks.withType(JavaCompile).configureEach { options.release = 25 }
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        configureEach { logLevel = org.slf4j.event.Level.INFO }
+    }
+    mods {
+        "${mod_id}" { sourceSet(sourceSets.main) }
+    }
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test { useJUnitPlatform() }
+
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+            mod_authors            : mod_authors,
+            mod_description        : mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+sourceSets.main.resources.srcDir generateModMetadata
+neoForge.ideSyncTask generateModMetadata
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }

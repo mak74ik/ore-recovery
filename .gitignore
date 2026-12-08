@@ -48,3 +48,4 @@ __pycache__/
 
 # release jars are build output (the published ones are on CurseForge)
 release/*.jar
+release/jars/
